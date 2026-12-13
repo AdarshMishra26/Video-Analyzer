@@ -1,3 +1,4 @@
+from django.core.management.utils import get_random_secret_key
 """
 Django settings for transcript_bot project.
 
@@ -17,14 +18,18 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Load configuration from config.json
-with open(BASE_DIR / 'config.json') as config_file:
-    config = json.load(config_file)
+config = {}
+if (BASE_DIR / 'config.json').exists():
+    with open(BASE_DIR / 'config.json') as config_file:
+        config = json.load(config_file)
+if os.environ.get('API_KEY'):
+    config.setdefault('param', {})['API_Key'] = os.environ['API_KEY']
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = config.get('secret_key', 'django-insecure-d+%elnm-15772@urx7&)*zny=!3rkdl5t61)zp=$6coi8k!esq')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or config.get('secret_key') or get_random_secret_key()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config.get('debug', True)
